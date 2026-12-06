@@ -16,7 +16,7 @@ const eloNumber = document.querySelector('#elo-number');
 const eloRange = document.querySelector('#elo-range');
 const demoReview = new URLSearchParams(location.search).get('demo')==='review';
 const glyph = { w:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}, b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'} };
-let selected = null, legalTargets = [], flipped = false, busy = false;
+let selected = null, legalTargets = [], flipped = false, busy = false, promotionPending = false;
 let engine = null, ready = false, searchResolve = null, engineLines = [];
 let targetElo = 1500, bestBefore = null, playedCount = 0, qualitySum = 0, history = [];
 let reviewStarted = false;
@@ -40,9 +40,24 @@ function renderBoard(){
   document.querySelector('#turn-label').textContent=game.isGameOver()?resultLabel():`À ${game.turn()==='w'?'toi':'moi'} de jouer, avec les ${turn}`;
 }
 function resultLabel(){return game.isCheckmate()?'Échec et mat — partie terminée':game.isDraw()?'Partie nulle': 'Partie terminée'}
-function onSquare(square){if(busy||game.isGameOver()||game.turn()!=='w')return;const p=game.get(square);
+function choosePromotion(){
+  const choices=[['q','Dame'],['r','Tour'],['b','Fou'],['n','Cavalier']];
+  return new Promise(resolve=>{
+    const overlay=document.createElement('div');overlay.className='promotion-overlay';
+    const dialog=document.createElement('section');dialog.className='promotion-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','promotion-title');
+    const title=document.createElement('h2');title.id='promotion-title';title.textContent='Choisis ta promotion';dialog.append(title);
+    const options=document.createElement('div');options.className='promotion-options';
+    for(const [type,name] of choices){const button=document.createElement('button');button.type='button';button.className='promotion-choice';button.setAttribute('aria-label',`Promouvoir en ${name.toLowerCase()}`);button.innerHTML=`<span class="piece">${glyph.w[type]}</span><small>${name}</small>`;button.addEventListener('click',()=>{overlay.remove();resolve(type)});options.append(button)}
+    dialog.append(options);overlay.append(dialog);document.body.append(overlay);options.querySelector('button').focus();
+  });
+}
+async function onSquare(square){if(busy||promotionPending||game.isGameOver()||game.turn()!=='w')return;const p=game.get(square);
   if(selected&&legalTargets.includes(square)){
-    const beforeBest=bestBefore; let move; try{move=game.move({from:selected,to:square,promotion:'q'})}catch{}
+    const from=selected, moving=game.get(from), promotes=moving?.type==='p'&&square[1]==='8';
+    promotionPending=promotes;
+    const promotion=promotes?await choosePromotion():'q';
+    promotionPending=false;
+    const beforeBest=bestBefore; let move; try{move=game.move({from,to:square,promotion})}catch{}
     selected=null;legalTargets=[];if(move){history.push({from:move.from,to:move.to});renderBoard();playedCount++;if(beforeBest&&eloMode.value==='adaptive'){const good=move.from+move.to===beforeBest;qualitySum+=good?1:0;const hitRate=qualitySum/playedCount;targetElo=Math.max(400,Math.min(3190,Math.round((targetElo*.84+(400+hitRate*2790)*.16)/25)*25));updateLevel();}commentForMove(move,beforeBest);bestBefore=null;
       if(game.isGameOver()){addCoach(resultLabel()+'! Je prépare ton bilan de partie.',false);void reviewGame();return}busy=true;setTimeout(makeBotMove,100);return;}
   }
