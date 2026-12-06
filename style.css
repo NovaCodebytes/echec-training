@@ -181,3 +181,12 @@ button { -webkit-tap-highlight-color: transparent; }
   .coach-panel { min-height: 450px; }
   .page-footer { flex-wrap: wrap; font-size: 9px; }
 }
+
+.promotion-overlay { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: rgb(0 0 0 / 68%); }
+.promotion-dialog { width: min(100%, 390px); padding: 20px; border: 1px solid #465346; border-radius: 12px; background: #171d18; box-shadow: 0 18px 60px rgb(0 0 0 / 45%); }
+.promotion-dialog h2 { margin: 0 0 16px; color: #eee8db; font-size: 17px; text-align: center; }
+.promotion-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.promotion-choice { display: grid; min-height: 92px; place-items: center; align-content: center; gap: 5px; border: 1px solid #354135; border-radius: 8px; background: #202a21; color: #e9eee5; cursor: pointer; }
+.promotion-choice:hover, .promotion-choice:focus-visible { border-color: #a6c58e; background: #2a382b; outline: 2px solid #a6c58e; outline-offset: 2px; }
+.promotion-choice .piece { font-size: 40px; line-height: 1; }
+.promotion-choice small { color: #bdc9b8; font-size: 11px; }
