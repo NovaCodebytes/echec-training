@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101510" />
+  <title>Échec & Conseil</title>
+  <link rel="stylesheet" type="text/css" href="./style.css?v=5" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar"><a class="brand" href="#"><span class="brand-icon">♞</span><span>Échec <i>&</i> Conseil</span></a><span class="engine-status"><b class="status-dot"></b><span id="engine-status">Préparation du moteur…</span></span></header>
+    <section class="layout">
+      <section class="game-panel">
+        <div class="game-heading"><div><p class="eyebrow">TON COACH PERSONNEL</p><h1>Joue. Comprends.<br><em>Progresse.</em></h1></div><div class="elo-badge"><span>FORCE DU BOT</span><strong id="elo-display">—</strong><small id="elo-caption">calibrage Stockfish</small></div></div>
+        <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="Échiquier"></div></div>
+        <div class="board-footer"><span id="turn-label">À toi de jouer, avec les blancs</span><div class="board-actions"><button id="undo-btn" class="icon-btn" title="Annuler le coup">↶</button><button id="flip-btn" class="icon-btn" title="Retourner l’échiquier">⇅</button></div></div>
+        <div class="controls"><button id="new-game" class="primary-btn">Nouvelle partie <span>＋</span></button><button id="hint-btn" class="secondary-btn">💡 Indice</button><label class="voice-toggle"><input type="checkbox" id="voice-toggle" checked><span class="toggle"></span><span>Voix</span></label></div>
+      </section>
+      <aside class="coach-panel">
+        <div class="coach-header"><div class="avatar">♟</div><div><h2>Ton coach</h2><p>Entraînement adaptatif</p></div><span class="online-dot"></span></div>
+        <div class="level-card"><div class="level-row"><span>TON NIVEAU</span><b id="level-label">Départ</b></div><div class="progress-track"><div id="level-progress" class="progress-fill"></div></div><p id="level-description">Je m’adapte à tes coups au fil de la partie.</p></div>
+        <section class="elo-settings" aria-label="Réglage de la force du bot">
+          <label class="elo-mode-label" for="elo-mode">MODE DE DIFFICULTÉ</label>
+          <select id="elo-mode" class="elo-mode"><option value="adaptive">Elo adaptatif</option><option value="fixed">Choisir un Elo précis</option></select>
+          <div id="fixed-elo-controls" class="fixed-elo-controls" hidden>
+            <div class="fixed-elo-heading"><label for="elo-number">Elo souhaité</label><div class="elo-number-wrap"><input id="elo-number" type="number" min="400" max="3190" step="10" value="1500" inputmode="numeric" aria-label="Elo souhaité"/><span>Elo</span></div></div>
+            <input id="elo-range" type="range" min="400" max="3190" step="10" value="1500" aria-label="Choisir le niveau Elo"/>
+            <div class="elo-range-labels"><span>400</span><span>3190</span></div>
+          </div>
+        </section>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form"><input id="chat-input" type="text" placeholder="Demande un conseil…" autocomplete="off"/><button aria-label="Envoyer">↑</button></form>
+        <div class="coach-footer"><span>♙</span> Analyse par Stockfish <span class="divider">·</span> Tes parties restent ici</div>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>Un coup à la fois.</span><span>Stockfish 19 <i>·</i> moteur d’échecs open source</span></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
